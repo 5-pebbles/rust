@@ -73,6 +73,9 @@ fn process_builtin_attrs(
         match attr {
             AttributeKind::Cold => codegen_fn_attrs.flags |= CodegenFnAttrFlags::COLD,
             AttributeKind::ExportName { name, .. } => codegen_fn_attrs.symbol_name = Some(*name),
+            AttributeKind::Alias { aliases, .. } => {
+                codegen_fn_attrs.symbol_aliases = aliases.to_vec()
+            }
             AttributeKind::Inline(inline, span) => {
                 codegen_fn_attrs.inline = *inline;
                 interesting_spans.inline = Some(*span);

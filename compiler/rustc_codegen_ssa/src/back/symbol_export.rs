@@ -210,6 +210,12 @@ fn exported_non_generic_symbols_provider_local<'tcx>(
         )
     }));
 
+    symbols.extend(sorted.iter().flat_map(|&(&def_id, &info)| {
+        tcx.codegen_fn_attrs(def_id).symbol_aliases.iter().map(move |alias| {
+            (ExportedSymbol::NoDefId(SymbolName::new(tcx, alias.name.as_str())), info)
+        })
+    }));
+
     if tcx.entry_fn(()).is_some() {
         let exported_symbol =
             ExportedSymbol::NoDefId(SymbolName::new(tcx, tcx.sess.target.entry_name.as_ref()));

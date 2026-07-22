@@ -3,7 +3,7 @@ use std::ffi::CString;
 
 use rustc_abi::AddressSpace;
 use rustc_codegen_ssa::traits::*;
-use rustc_hir::attrs::Linkage;
+use rustc_hir::attrs::{Linkage, SymbolAlias};
 use rustc_hir::def::DefKind;
 use rustc_hir::def_id::{DefId, LOCAL_CRATE};
 use rustc_middle::bug;
@@ -52,6 +52,7 @@ impl<'tcx> PreDefineCodegenMethods<'tcx> for CodegenCx<'_, 'tcx> {
 
         let attrs = self.tcx.codegen_instance_attrs(instance.def);
         self.add_static_aliases(g, &attrs.foreign_item_symbol_aliases);
+        self.add_named_aliases(g, &attrs.symbol_aliases);
 
         self.instances.borrow_mut().insert(instance, g);
     }
@@ -156,6 +157,24 @@ impl<'ll, 'tcx> CodegenCx<'ll, 'tcx> {
 
             llvm::set_visibility(lldecl, base::visibility_to_llvm(*visibility));
             llvm::set_linkage(lldecl, base::linkage_to_llvm(*linkage));
+        }
+    }
+
+    fn add_named_aliases(&self, aliasee: &llvm::Value, aliases: &[SymbolAlias]) {
+        let ty = self.get_type_of_global(aliasee);
+
+        for alias in aliases {
+            let lldecl = llvm::add_alias(
+                self.llmod,
+                ty,
+                AddressSpace::ZERO,
+                aliasee,
+                &CString::new(alias.name.as_str()).unwrap(),
+            );
+
+            let linkage = if alias.weak { Linkage::WeakAny } else { Linkage::External };
+            llvm::set_visibility(lldecl, base::visibility_to_llvm(Visibility::Default));
+            llvm::set_linkage(lldecl, base::linkage_to_llvm(linkage));
         }
     }
 

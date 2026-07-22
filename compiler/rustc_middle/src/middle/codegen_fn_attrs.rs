@@ -1,7 +1,9 @@
 use std::borrow::Cow;
 
 use rustc_abi::Align;
-use rustc_hir::attrs::{InlineAttr, InstructionSetAttr, Linkage, OptimizeAttr, RtsanSetting};
+use rustc_hir::attrs::{
+    InlineAttr, InstructionSetAttr, Linkage, OptimizeAttr, RtsanSetting, SymbolAlias,
+};
 use rustc_hir::def_id::DefId;
 use rustc_macros::{StableHash, TyDecodable, TyEncodable};
 use rustc_span::Symbol;
@@ -85,6 +87,7 @@ pub struct CodegenFnAttrs {
     /// but *also* under the same name as this foreign function so that the foreign function has an implementation.
     // FIXME: make "SymbolName<'tcx>"
     pub foreign_item_symbol_aliases: Vec<(DefId, Linkage, Visibility)>,
+    pub symbol_aliases: Vec<SymbolAlias>,
     /// The `#[link_ordinal = "..."]` attribute, indicating an ordinal an
     /// imported function has in the dynamic library. Note that this must not
     /// be set when `link_name` is set. This is for foreign items with the
@@ -264,6 +267,7 @@ impl CodegenFnAttrs {
             link_ordinal: None,
             target_features: vec![],
             foreign_item_symbol_aliases: vec![],
+            symbol_aliases: vec![],
             safe_target_features: false,
             linkage: None,
             import_linkage: None,
