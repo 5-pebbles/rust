@@ -4,14 +4,17 @@ use rustc_hir::attrs::{
     UsedBy,
 };
 use rustc_session::diagnostics::feature_err;
+use rustc_span::edit_distance::find_best_match_for_name;
 use rustc_span::edition::Edition::Edition2024;
 
 use super::prelude::*;
 use crate::attributes::AttributeSafety;
 use crate::session_diagnostics::{
-    EmptyExportName, EmptySection, NakedFunctionIncompatibleAttribute, NullOnExport,
-    NullOnObjcClass, NullOnObjcSelector, NullOnSection, ObjcClassExpectedStringLiteral,
+    AliasModifierNotWord, AliasModifierSuggestion, EmptyAlias, EmptyExportName, EmptySection,
+    NakedFunctionIncompatibleAttribute, NullOnAlias, NullOnExport, NullOnObjcClass,
+    NullOnObjcSelector, NullOnSection, ObjcClassExpectedStringLiteral,
     ObjcSelectorExpectedStringLiteral, SanitizeInvalidStatic, TargetFeatureOnLangItem,
+    UnknownAliasModifier,
 };
 use crate::target_checking::Policy::AllowSilent;
 
@@ -177,8 +180,38 @@ impl CombineAttributeParser for AliasParser {
         let Some(name) = cx.expect_string_literal(name_item) else {
             return None;
         };
-        let weak = items
-            .any(|item| item.meta_item().is_some_and(|meta| meta.word_is(sym::weak).is_some()));
+
+        if name.as_str().contains('\0') {
+            // `#[alias("...")]` will be converted to a null-terminated string,
+            // so it may not contain any null characters.
+            cx.emit_err(NullOnAlias { span: cx.attr_span });
+            return None;
+        }
+        if name.is_empty() {
+            cx.emit_err(EmptyAlias { span: cx.attr_span });
+            return None;
+        }
+
+        let mut weak = false;
+        for item in items {
+            match item.meta_item().and_then(|meta| meta.path().word_sym()) {
+                Some(sym::weak) => weak = true,
+                Some(other) => {
+                    let suggestion = find_best_match_for_name(&[sym::weak], other, None)
+                        .map(|correct| AliasModifierSuggestion { span: item.span(), correct });
+                    cx.emit_err(UnknownAliasModifier {
+                        span: item.span(),
+                        modifier: other,
+                        suggestion,
+                    });
+                    return None;
+                }
+                None => {
+                    cx.emit_err(AliasModifierNotWord { span: item.span() });
+                    return None;
+                }
+            }
+        }
 
         Some(SymbolAlias { name, weak, span: cx.attr_span })
     }

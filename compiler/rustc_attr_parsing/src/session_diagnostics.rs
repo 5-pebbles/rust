@@ -316,6 +316,45 @@ pub(crate) struct NullOnExport {
 }
 
 #[derive(Diagnostic)]
+#[diag("`alias` name may not be empty")]
+pub(crate) struct EmptyAlias {
+    #[primary_span]
+    pub span: Span,
+}
+
+#[derive(Diagnostic)]
+#[diag("`alias` name may not contain null characters", code = E0648)]
+pub(crate) struct NullOnAlias {
+    #[primary_span]
+    pub span: Span,
+}
+
+#[derive(Diagnostic)]
+#[diag("unknown `alias` modifier `{$modifier}`")]
+pub(crate) struct UnknownAliasModifier {
+    #[primary_span]
+    pub span: Span,
+    pub modifier: Symbol,
+    #[subdiagnostic]
+    pub suggestion: Option<AliasModifierSuggestion>,
+}
+
+#[derive(Subdiagnostic)]
+#[suggestion("did you mean", code = "{correct}", applicability = "maybe-incorrect")]
+pub(crate) struct AliasModifierSuggestion {
+    #[primary_span]
+    pub span: Span,
+    pub correct: Symbol,
+}
+
+#[derive(Diagnostic)]
+#[diag("alias modifiers must be plain words")]
+pub(crate) struct AliasModifierNotWord {
+    #[primary_span]
+    pub span: Span,
+}
+
+#[derive(Diagnostic)]
 #[diag("`link_section` may not contain null characters", code = E0648)]
 pub(crate) struct NullOnLinkSection {
     #[primary_span]
