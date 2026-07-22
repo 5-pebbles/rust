@@ -212,7 +212,10 @@ fn exported_non_generic_symbols_provider_local<'tcx>(
 
     symbols.extend(sorted.iter().flat_map(|&(&def_id, &info)| {
         tcx.codegen_fn_attrs(def_id).symbol_aliases.iter().map(move |alias| {
-            (ExportedSymbol::NoDefId(SymbolName::new(tcx, alias.name.as_str())), info)
+            (
+                ExportedSymbol::NoDefId(SymbolName::new(tcx, alias.name.as_str())),
+                SymbolExportInfo { level: SymbolExportLevel::C, ..info },
+            )
         })
     }));
 
