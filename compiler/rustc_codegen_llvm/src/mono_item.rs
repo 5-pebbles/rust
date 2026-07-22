@@ -71,6 +71,7 @@ impl<'tcx> PreDefineCodegenMethods<'tcx> for CodegenCx<'_, 'tcx> {
         let lldecl =
             self.predefine_without_aliases(instance, &attrs, linkage, visibility, symbol_name);
         self.add_function_aliases(instance, lldecl, &attrs, &attrs.foreign_item_symbol_aliases);
+        self.add_named_aliases(lldecl, &attrs.symbol_aliases);
 
         self.instances.borrow_mut().insert(instance, lldecl);
     }
