@@ -247,6 +247,18 @@ pub(crate) struct BuiltinConstNoMangle {
 }
 
 #[derive(Diagnostic)]
+#[diag("functions generic over types or consts cannot be aliased")]
+pub(crate) struct BuiltinAliasGeneric {
+    #[suggestion(
+        "remove this attribute",
+        style = "short",
+        code = "",
+        applicability = "maybe-incorrect"
+    )]
+    pub suggestion: Span,
+}
+
+#[derive(Diagnostic)]
 #[diag(
     "transmuting &T to &mut T is undefined behavior, even if the reference is unused, consider instead using an UnsafeCell"
 )]
