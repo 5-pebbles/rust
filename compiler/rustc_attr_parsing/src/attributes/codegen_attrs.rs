@@ -159,6 +159,10 @@ impl CombineAttributeParser for AliasParser {
     const CONVERT: ConvertFn<Self::Item> =
         |items, span| AttributeKind::Alias { aliases: items, attr_span: span };
     const TEMPLATE: AttributeTemplate = template!(List: &["\"name\", weak"]);
+    const SAFETY: AttributeSafety = AttributeSafety::Unsafe {
+        note: "the linker's behavior with duplicate symbol names is undefined and Rust cannot guarantee the chosen alias name does not collide with another symbol",
+        unsafe_since: Some(Edition2024),
+    };
     const ALLOWED_TARGETS: AllowedTargets<'_> =
         AllowedTargets::AllowList(&[Allow(Target::Fn), Allow(Target::Static)]);
     const STABILITY: AttributeStability = unstable!(symbol_alias);
