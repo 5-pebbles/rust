@@ -1,6 +1,7 @@
 use rustc_feature::AttributeStability;
 use rustc_hir::attrs::{
-    CoverageAttrKind, InstrumentFnAttr, OptimizeAttr, RtsanSetting, SanitizerSet, UsedBy,
+    CoverageAttrKind, InstrumentFnAttr, OptimizeAttr, RtsanSetting, SanitizerSet, SymbolAlias,
+    UsedBy,
 };
 use rustc_session::diagnostics::feature_err;
 use rustc_span::edition::Edition::Edition2024;
@@ -144,6 +145,43 @@ impl SingleAttributeParser for ExportNameParser {
             return None;
         }
         Some(AttributeKind::ExportName { name, span: cx.attr_span })
+    }
+}
+
+pub(crate) struct AliasParser;
+
+impl CombineAttributeParser for AliasParser {
+    type Item = SymbolAlias;
+    const PATH: &[rustc_span::Symbol] = &[sym::alias];
+    const CONVERT: ConvertFn<Self::Item> =
+        |items, span| AttributeKind::Alias { aliases: items, attr_span: span };
+    const TEMPLATE: AttributeTemplate = template!(List: &["\"name\", weak"]);
+    const ALLOWED_TARGETS: AllowedTargets<'_> =
+        AllowedTargets::AllowList(&[Allow(Target::Fn), Allow(Target::Static)]);
+    // TODO: add feature
+    const STABILITY: AttributeStability = AttributeStability::Stable;
+
+    fn extend(
+        cx: &mut AcceptContext<'_, '_>,
+        args: &ArgParser,
+    ) -> impl IntoIterator<Item = Self::Item> {
+        let Some(list) = cx.expect_list(args, cx.attr_span) else {
+            return None;
+        };
+        let mut items = list.mixed();
+
+        let Some(name_item) = items.next() else {
+            cx.adcx().expected_string_literal(list.span, None);
+            return None;
+        };
+
+        let Some(name) = cx.expect_string_literal(name_item) else {
+            return None;
+        };
+        let weak = items
+            .any(|item| item.meta_item().is_some_and(|meta| meta.word_is(sym::weak).is_some()));
+
+        Some(SymbolAlias { name, weak, span: cx.attr_span })
     }
 }
 

@@ -18,6 +18,7 @@ impl AttributeKind {
 
         match self {
             // tidy-alphabetical-start
+            Alias { .. } => No,
             AllowInternalUnsafe(..) => Yes,
             AllowInternalUnstable(..) => Yes,
             AutomaticallyDerived => Yes,

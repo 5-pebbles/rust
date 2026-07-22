@@ -949,6 +949,13 @@ pub struct UnstableRemovedFeature {
     pub since: RustcVersion,
 }
 
+#[derive(Debug, Encodable, Decodable, Clone, StableHash, PrintAttribute)]
+pub struct SymbolAlias {
+    pub name: Symbol,
+    pub weak: bool,
+    pub span: Span,
+}
+
 /// Represents parsed *built-in* inert attributes.
 ///
 /// ## Overview
@@ -1001,6 +1008,12 @@ pub struct UnstableRemovedFeature {
 #[derive(Clone, Debug, StableHash, Encodable, Decodable, PrintAttribute)]
 pub enum AttributeKind {
     // tidy-alphabetical-start
+    /// Represents `#[alias(...)]`.
+    Alias {
+        aliases: ThinVec<SymbolAlias>,
+        attr_span: Span,
+    },
+
     /// Represents `#[allow_internal_unsafe]`.
     AllowInternalUnsafe(Span),
 

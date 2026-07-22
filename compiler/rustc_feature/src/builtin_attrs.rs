@@ -113,6 +113,7 @@ pub static BUILTIN_ATTRIBUTES: &[Symbol] = &[
     sym::crate_type,
 
     // ABI, linking, symbols, and FFI
+    sym::alias,
     sym::link,
     sym::link_name,
     sym::no_link,
