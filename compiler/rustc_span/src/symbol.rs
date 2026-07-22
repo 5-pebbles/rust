@@ -2070,6 +2070,7 @@ symbols! {
         sve_tuple_get,
         sve_tuple_set,
         sym,
+        symbol_alias,
         sync,
         synthetic,
         t32,

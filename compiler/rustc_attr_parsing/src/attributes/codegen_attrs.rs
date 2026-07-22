@@ -158,8 +158,7 @@ impl CombineAttributeParser for AliasParser {
     const TEMPLATE: AttributeTemplate = template!(List: &["\"name\", weak"]);
     const ALLOWED_TARGETS: AllowedTargets<'_> =
         AllowedTargets::AllowList(&[Allow(Target::Fn), Allow(Target::Static)]);
-    // TODO: add feature
-    const STABILITY: AttributeStability = AttributeStability::Stable;
+    const STABILITY: AttributeStability = unstable!(symbol_alias);
 
     fn extend(
         cx: &mut AcceptContext<'_, '_>,
