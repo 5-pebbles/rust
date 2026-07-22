@@ -236,7 +236,6 @@ impl<'tcx> CheckAttrVisitor<'tcx> {
 
             // All of the following attributes have no specific checks.
             // tidy-alphabetical-start
-            // TODO: no clue on Alias
             AttributeKind::Alias { .. } => (),
             AttributeKind::AutomaticallyDerived => (),
             AttributeKind::CfgAttrTrace => (),
